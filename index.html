@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accountability Tracker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #cdcdcd;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden; /* stop the huge watermark text causing sideways scroll */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .page-wrapper {
+            position: relative;
+            text-align: center;
+        }
+
+        /* Centered narrow column that works at any width
+           (replaces the old `padding: 0 30%`, which broke on phones). */
+        .container {
+            max-width: 620px;
+            margin: 0 auto;
+            padding: 0 16px;
+            text-align: center;
+        }
+
+        .background-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            font-size: clamp(120px, 42vw, 340px); /* scales with screen width */
+            font-weight: bold;
+            color: rgba(0, 0, 0, 0.757);
+            pointer-events: none;
+            user-select: none;
+            width: 100%;
+            letter-spacing: -1px;
+            line-height: 1;
+        }
+
+        .background-text.text-2 {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 4vw;
+            color: rgb(255, 255, 255);
+        }
+
+        .heading2 {
+            font-size: clamp(44px, 13vw, 100px); /* scales with screen width */
+            font-weight: 600;
+            color: rgb(255, 255, 255);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0;
+            width: 65%;
+            white-space: nowrap;
+        }
+
+        .seperator {
+            background-color: white;
+            flex: 1;
+            height: clamp(6px, 1.6vw, 15px);
+            border-radius: 10px;
+        }
+
+        /* Live progress readout */
+        .counter {
+            font-size: clamp(16px, 4.5vw, 22px);
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .counter .done {
+            font-size: clamp(26px, 7vw, 34px);
+            color: #17944a; /* refreshed green — change this hex to restyle */
+            font-weight: 700;
+        }
+
+        .button-wrapper {
+            display: inline-block;
+            background: linear-gradient(135deg,
+                    rgba(91, 91, 91, 0.25),
+                    rgba(255, 255, 255, 0.5),
+                    rgba(91, 91, 91, 0.25));
+            padding: 3px;
+            border-radius: 27px;
+            margin-top: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .reset-button {
+            background: rgba(255, 255, 255, 0.85);
+            border: none;
+            color: #333;
+            padding: clamp(12px, 3vw, 15px) clamp(28px, 8vw, 40px);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: clamp(16px, 4.5vw, 20px);
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1),
+                0 1px 0 rgba(255, 255, 255, 0.3) inset;
+            transition: all 0.3s ease;
+            text-align: center;
+            letter-spacing: 0.5px;
+            width: 100%;
+            display: block;
+        }
+
+        .button-wrapper:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .button-wrapper:active {
+            transform: scale(0.98);
+        }
+
+        .group {
+            margin-bottom: 10px;
+            padding: 15px;
+            background-color: rgba(235, 235, 235, 0.5);
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .circles-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: clamp(4px, 1.4vw, 10px); /* tighter gaps on small screens */
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* Circles now fill their grid cell and stay round via aspect-ratio,
+           so they shrink cleanly on phones instead of overflowing.
+           backdrop-filter stays removed (it was the main cause of the lag). */
+        .circle {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1),
+                0 1px 0 rgba(255, 255, 255, 0.3) inset;
+            position: relative;
+        }
+
+        .circle:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.55);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15),
+                0 1px 0 rgba(255, 255, 255, 0.4) inset;
+        }
+
+        .circle.completed {
+            background: rgba(76, 175, 79, 0.65);
+            border-color: rgba(76, 175, 80, 0.6);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.2),
+                0 1px 0 rgba(255, 255, 255, 0.3) inset;
+        }
+
+        .circle.completed:hover {
+            background: rgba(76, 175, 79, 0.85);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3),
+                0 1px 0 rgba(255, 255, 255, 0.4) inset;
+        }
+
+        /* A little extra breathing room adjustment on small screens */
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+
+            .group {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 0 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <div class="background-text text-1" id="goalText">150</div>
+        <div class="background-text text-2">
+            <div class="seperator"></div>
+            <h3 class="heading2">DIG IN</h3>
+            <div class="seperator"></div>
+        </div>
+        <div class="container">
+            <div class="counter">
+                <span class="done" id="doneCount">0</span> / <span id="goalCount">150</span> hours
+                &nbsp;·&nbsp; <span id="percent">0%</span>
+            </div>
+
+            <div class="group">
+                <div class="circles-grid" id="group1"></div>
+            </div>
+            <div class="group">
+                <div class="circles-grid" id="group2"></div>
+            </div>
+            <div class="group">
+                <div class="circles-grid" id="group3"></div>
+            </div>
+
+            <div class="button-wrapper">
+                <button class="reset-button" onclick="resetAll()">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---- Config ----------------------------------------------------------
+        // Change TOTAL to raise your goal later (keep it a multiple of PER_GROUP,
+        // or add/remove .circles-grid groups to match).
+        const GROUPS = 3;
+        const PER_GROUP = 50;
+        const TOTAL = GROUPS * PER_GROUP; // 150
+        const STORAGE_KEY = "accountabilityTracker";
+
+        let circleStates = new Array(TOTAL).fill(false);
+        let circleEls = []; // cached references so we never re-scan the DOM
+
+        // ---- Persistence -----------------------------------------------------
+        function save() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(circleStates));
+            } catch (e) {
+                // storage full or blocked (e.g. private mode) — fail quietly
+            }
+        }
+
+        function load() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const arr = JSON.parse(raw);
+                if (Array.isArray(arr) && arr.length === TOTAL) {
+                    circleStates = arr.map(Boolean);
+                }
+            } catch (e) {
+                // ignore corrupt data and start fresh
+            }
+        }
+
+        // ---- UI --------------------------------------------------------------
+        function updateCounter() {
+            const done = circleStates.filter(Boolean).length;
+            document.getElementById("doneCount").textContent = done;
+            document.getElementById("goalCount").textContent = TOTAL;
+            document.getElementById("goalText").textContent = TOTAL;
+            document.getElementById("percent").textContent =
+                Math.round((done / TOTAL) * 100) + "%";
+        }
+
+        function init() {
+            load();
+
+            const groups = document.querySelectorAll(".circles-grid");
+            groups.forEach((group, groupIndex) => {
+                for (let i = 0; i < PER_GROUP; i++) {
+                    const index = groupIndex * PER_GROUP + i;
+                    const circle = document.createElement("div");
+                    circle.className = "circle";
+                    if (circleStates[index]) circle.classList.add("completed");
+                    circle.addEventListener("click", () => toggleCircle(index));
+                    group.appendChild(circle);
+                    circleEls[index] = circle;
+                }
+            });
+
+            updateCounter();
+        }
+
+        function toggleCircle(index) {
+            circleStates[index] = !circleStates[index];
+            circleEls[index].classList.toggle("completed", circleStates[index]);
+            save();
+            updateCounter();
+        }
+
+        function resetAll() {
+            if (!confirm("Reset all progress?")) return;
+            circleStates = new Array(TOTAL).fill(false);
+            circleEls.forEach((circle) => circle.classList.remove("completed"));
+            save();
+            updateCounter();
+        }
+
+        document.addEventListener("DOMContentLoaded", init);
+    </script>
+</body>
+
+</html>
