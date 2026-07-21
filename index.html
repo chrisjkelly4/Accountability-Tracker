@@ -25,8 +25,7 @@
             text-align: center;
         }
 
-        /* Centered narrow column that works at any width
-           (replaces the old `padding: 0 30%`, which broke on phones). */
+        /* Centered narrow column that works at any width */
         .container {
             max-width: 620px;
             margin: 0 auto;
@@ -59,14 +58,23 @@
         }
 
         .heading2 {
-            font-size: clamp(44px, 13vw, 100px); /* scales with screen width */
+            font-size: clamp(38px, 11vw, 90px); /* scales with screen width */
             font-weight: 600;
             color: rgb(255, 255, 255);
             text-transform: uppercase;
             letter-spacing: 2px;
             margin: 0;
-            width: 65%;
+            max-width: 75%;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .heading-hint {
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.45);
+            margin: 2px 0 10px;
+            user-select: none;
         }
 
         .seperator {
@@ -76,19 +84,153 @@
             border-radius: 10px;
         }
 
+        /* ---- Page tabs ---------------------------------------------------- */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: clamp(13px, 3.5vw, 15px);
+            font-weight: 600;
+            color: #444;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            max-width: 180px;
+        }
+
+        .tab span.tab-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            outline: none;
+        }
+
+        .tab span.tab-name[contenteditable="true"] {
+            overflow: visible;
+            border-bottom: 2px dashed #888;
+            cursor: text;
+            min-width: 40px;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.95);
+            color: #111;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .tab .tab-close {
+            font-weight: 700;
+            color: #999;
+            padding: 0 2px;
+        }
+
+        .tab .tab-close:hover {
+            color: #c0392b;
+        }
+
+        .tab.add-tab {
+            font-size: 18px;
+            font-weight: 700;
+            padding: 8px 14px;
+        }
+
+        /* ---- Colour palette ------------------------------------------------ */
+        .palette {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .palette-label {
+            font-size: 13px;
+            color: #555;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Swatches share the frosted look of the completed circles below */
+        .swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15),
+                0 1px 0 rgba(255, 255, 255, 0.3) inset;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .swatch:hover {
+            transform: scale(1.15);
+            filter: brightness(1.12);
+        }
+
+        .swatch.selected {
+            transform: scale(1.2);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95),
+                0 4px 15px rgba(0, 0, 0, 0.15),
+                0 1px 0 rgba(255, 255, 255, 0.3) inset;
+        }
+
         /* Live progress readout */
         .counter {
             font-size: clamp(16px, 4.5vw, 22px);
             font-weight: 600;
             color: #333;
-            margin-bottom: 15px;
+            margin-bottom: 6px;
             letter-spacing: 0.5px;
         }
 
         .counter .done {
             font-size: clamp(26px, 7vw, 34px);
-            color: #17944a; /* refreshed green — change this hex to restyle */
+            color: #17944a;
             font-weight: 700;
+        }
+
+        /* Per-colour breakdown under the main counter */
+        .colour-counts {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+            min-height: 18px;
+        }
+
+        .colour-counts .cc {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .colour-counts .cc i {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
         }
 
         .button-wrapper {
@@ -141,14 +283,11 @@
         .circles-grid {
             display: grid;
             grid-template-columns: repeat(10, 1fr);
-            gap: clamp(4px, 1.4vw, 10px); /* tighter gaps on small screens */
+            gap: clamp(4px, 1.4vw, 10px);
             max-width: 480px;
             margin: 0 auto;
         }
 
-        /* Circles now fill their grid cell and stay round via aspect-ratio,
-           so they shrink cleanly on phones instead of overflowing.
-           backdrop-filter stays removed (it was the main cause of the lag). */
         .circle {
             width: 100%;
             aspect-ratio: 1 / 1;
@@ -169,20 +308,18 @@
                 0 1px 0 rgba(255, 255, 255, 0.4) inset;
         }
 
+        /* Completed circles get their colour from a CSS variable set in JS */
         .circle.completed {
-            background: rgba(76, 175, 79, 0.65);
-            border-color: rgba(76, 175, 80, 0.6);
-            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.2),
+            background: var(--cc, rgba(76, 175, 79, 0.65));
+            border-color: var(--cb, rgba(76, 175, 80, 0.6));
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15),
                 0 1px 0 rgba(255, 255, 255, 0.3) inset;
         }
 
         .circle.completed:hover {
-            background: rgba(76, 175, 79, 0.85);
-            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3),
-                0 1px 0 rgba(255, 255, 255, 0.4) inset;
+            filter: brightness(1.12);
         }
 
-        /* A little extra breathing room adjustment on small screens */
         @media (max-width: 700px) {
             body {
                 padding: 12px;
@@ -204,13 +341,21 @@
         <div class="background-text text-1" id="goalText">150</div>
         <div class="background-text text-2">
             <div class="seperator"></div>
-            <h3 class="heading2">DIG IN</h3>
+            <h3 class="heading2" id="pageHeading"></h3>
             <div class="seperator"></div>
         </div>
         <div class="container">
+            <div class="tabs" id="tabs"></div>
+            <div class="heading-hint">tip: tap the ✎ on a tab to rename it</div>
+
             <div class="counter">
                 <span class="done" id="doneCount">0</span> / <span id="goalCount">150</span> hours
                 &nbsp;·&nbsp; <span id="percent">0%</span>
+            </div>
+            <div class="colour-counts" id="colourCounts"></div>
+
+            <div class="palette" id="palette">
+                <span class="palette-label">Colour:</span>
             </div>
 
             <div class="group">
@@ -224,87 +369,300 @@
             </div>
 
             <div class="button-wrapper">
-                <button class="reset-button" onclick="resetAll()">Reset</button>
+                <button class="reset-button" onclick="resetPage()">Reset this page</button>
             </div>
         </div>
     </div>
 
     <script>
         // ---- Config ----------------------------------------------------------
-        // Change TOTAL to raise your goal later (keep it a multiple of PER_GROUP,
-        // or add/remove .circles-grid groups to match).
         const GROUPS = 3;
         const PER_GROUP = 50;
-        const TOTAL = GROUPS * PER_GROUP; // 150
-        const STORAGE_KEY = "accountabilityTracker";
+        const TOTAL = GROUPS * PER_GROUP; // 150 per page
+        const MAX_PAGES = 5;
+        const STORAGE_KEY = "accountabilityTrackerV2";
+        const OLD_STORAGE_KEY = "accountabilityTracker"; // v1 migration
 
-        let circleStates = new Array(TOTAL).fill(false);
-        let circleEls = []; // cached references so we never re-scan the DOM
+        // Circle colours: [name, fill, border]
+        const COLOURS = [
+            ["Green", "rgba(76, 175, 79, 0.75)", "rgba(76, 175, 80, 0.7)"],
+            ["Blue", "rgba(33, 150, 243, 0.75)", "rgba(33, 150, 243, 0.7)"],
+            ["Purple", "rgba(156, 39, 176, 0.7)", "rgba(156, 39, 176, 0.65)"],
+            ["Orange", "rgba(255, 152, 0, 0.8)", "rgba(255, 152, 0, 0.75)"],
+            ["Pink", "rgba(233, 30, 99, 0.7)", "rgba(233, 30, 99, 0.65)"],
+            ["Teal", "rgba(0, 150, 136, 0.75)", "rgba(0, 150, 136, 0.7)"]
+        ];
+
+        // ---- State -----------------------------------------------------------
+        // data.pages[i] = { name: "COURSEWORK", states: [null | colourIndex, ...] }
+        let data = null;
+        let activeColour = 0;
+        let circleEls = [];
+
+        function blankPage(name) {
+            return { name: name, states: new Array(TOTAL).fill(null) };
+        }
+
+        function defaultData() {
+            return { pages: [blankPage("DIG IN")], active: 0 };
+        }
 
         // ---- Persistence -----------------------------------------------------
         function save() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(circleStates));
-            } catch (e) {
-                // storage full or blocked (e.g. private mode) — fail quietly
-            }
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    pages: data.pages, active: data.active, colour: activeColour
+                }));
+            } catch (e) { /* storage blocked — fail quietly */ }
         }
 
         function load() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
-                const arr = JSON.parse(raw);
-                if (Array.isArray(arr) && arr.length === TOTAL) {
-                    circleStates = arr.map(Boolean);
+                if (raw) {
+                    const d = JSON.parse(raw);
+                    if (d && Array.isArray(d.pages) && d.pages.length) {
+                        d.pages = d.pages.slice(0, MAX_PAGES).map(p => ({
+                            name: String(p.name || "TRACKER").slice(0, 24),
+                            states: Array.isArray(p.states) && p.states.length === TOTAL
+                                ? p.states.map(s => (Number.isInteger(s) && s >= 0 && s < COLOURS.length ? s : null))
+                                : new Array(TOTAL).fill(null)
+                        }));
+                        data = { pages: d.pages, active: Math.min(d.active || 0, d.pages.length - 1) };
+                        activeColour = (Number.isInteger(d.colour) && d.colour >= 0 && d.colour < COLOURS.length) ? d.colour : 0;
+                        return;
+                    }
                 }
-            } catch (e) {
-                // ignore corrupt data and start fresh
+                // Migrate v1 data (single page, boolean array, green circles)
+                const oldRaw = localStorage.getItem(OLD_STORAGE_KEY);
+                if (oldRaw) {
+                    const arr = JSON.parse(oldRaw);
+                    if (Array.isArray(arr) && arr.length === TOTAL) {
+                        data = defaultData();
+                        data.pages[0].states = arr.map(v => (v ? 0 : null));
+                        return;
+                    }
+                }
+            } catch (e) { /* corrupt data — start fresh */ }
+            data = defaultData();
+        }
+
+        // ---- Helpers -----------------------------------------------------------
+        function page() { return data.pages[data.active]; }
+
+        // ---- Tabs --------------------------------------------------------------
+        function renderTabs() {
+            const tabs = document.getElementById("tabs");
+            tabs.innerHTML = "";
+            data.pages.forEach((p, i) => {
+                const tab = document.createElement("div");
+                tab.className = "tab" + (i === data.active ? " active" : "");
+                const name = document.createElement("span");
+                name.className = "tab-name";
+                name.textContent = p.name;
+                name.spellcheck = false;
+                name.addEventListener("dblclick", (e) => {
+                    e.stopPropagation();
+                    startRename(i);
+                });
+                tab.appendChild(name);
+                if (i === data.active) {
+                    const pencil = document.createElement("span");
+                    pencil.className = "tab-close";
+                    pencil.textContent = "✎";
+                    pencil.title = "Rename this page";
+                    pencil.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        startRename(i);
+                    });
+                    tab.appendChild(pencil);
+                }
+                if (i === data.active && data.pages.length > 1) {
+                    const close = document.createElement("span");
+                    close.className = "tab-close";
+                    close.textContent = "×";
+                    close.title = "Delete this page";
+                    close.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        deletePage(i);
+                    });
+                    tab.appendChild(close);
+                }
+                tab.addEventListener("click", () => switchPage(i));
+                tabs.appendChild(tab);
+            });
+            if (data.pages.length < MAX_PAGES) {
+                const add = document.createElement("div");
+                add.className = "tab add-tab";
+                add.textContent = "+";
+                add.title = "Add a new tracker page";
+                add.addEventListener("click", addPage);
+                tabs.appendChild(add);
             }
         }
 
-        // ---- UI --------------------------------------------------------------
-        function updateCounter() {
-            const done = circleStates.filter(Boolean).length;
-            document.getElementById("doneCount").textContent = done;
-            document.getElementById("goalCount").textContent = TOTAL;
-            document.getElementById("goalText").textContent = TOTAL;
-            document.getElementById("percent").textContent =
-                Math.round((done / TOTAL) * 100) + "%";
+        function switchPage(i) {
+            if (i === data.active) return;
+            data.active = i;
+            save();
+            renderAll();
         }
 
-        function init() {
-            load();
+        function addPage() {
+            if (data.pages.length >= MAX_PAGES) return;
+            data.pages.push(blankPage("TRACKER " + (data.pages.length + 1)));
+            data.active = data.pages.length - 1;
+            save();
+            renderAll();
+            startRename(data.active); // let the user type the name straight away
+        }
 
+        // Inline tab renaming (no pop-ups, works everywhere)
+        function startRename(i) {
+            if (i !== data.active) {
+                data.active = i;
+                save();
+                renderAll();
+            }
+            const tabs = document.getElementById("tabs");
+            const span = tabs.querySelector(".tab.active .tab-name");
+            if (!span || span.isContentEditable) return;
+            span.contentEditable = "true";
+            span.focus();
+            // select the whole name so typing replaces it
+            const range = document.createRange();
+            range.selectNodeContents(span);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+
+            const finish = () => {
+                span.contentEditable = "false";
+                const newName = (span.textContent.trim() || "TRACKER").toUpperCase().slice(0, 24);
+                page().name = newName;
+                save();
+                renderAll();
+            };
+            span.addEventListener("blur", finish, { once: true });
+            span.addEventListener("keydown", function onKey(e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    span.removeEventListener("keydown", onKey);
+                    span.blur();
+                }
+            });
+        }
+
+        function deletePage(i) {
+            if (data.pages.length <= 1) return;
+            if (!confirm('Delete "' + data.pages[i].name + '" and all its progress?')) return;
+            data.pages.splice(i, 1);
+            if (data.active >= data.pages.length) data.active = data.pages.length - 1;
+            save();
+            renderAll();
+        }
+
+        // ---- Palette --------------------------------------------------------------
+        function renderPalette() {
+            const pal = document.getElementById("palette");
+            pal.querySelectorAll(".swatch").forEach(s => s.remove());
+            COLOURS.forEach((c, i) => {
+                const s = document.createElement("div");
+                s.className = "swatch" + (i === activeColour ? " selected" : "");
+                s.style.background = c[1];
+                s.title = c[0];
+                s.addEventListener("click", () => {
+                    activeColour = i;
+                    save();
+                    renderPalette();
+                });
+                pal.appendChild(s);
+            });
+        }
+
+        // ---- Circles ---------------------------------------------------------------
+        function paintCircle(el, state) {
+            if (state === null || state === undefined) {
+                el.classList.remove("completed");
+                el.style.removeProperty("--cc");
+                el.style.removeProperty("--cb");
+            } else {
+                el.classList.add("completed");
+                el.style.setProperty("--cc", COLOURS[state][1]);
+                el.style.setProperty("--cb", COLOURS[state][2]);
+            }
+        }
+
+        function buildCircles() {
             const groups = document.querySelectorAll(".circles-grid");
             groups.forEach((group, groupIndex) => {
                 for (let i = 0; i < PER_GROUP; i++) {
                     const index = groupIndex * PER_GROUP + i;
                     const circle = document.createElement("div");
                     circle.className = "circle";
-                    if (circleStates[index]) circle.classList.add("completed");
                     circle.addEventListener("click", () => toggleCircle(index));
                     group.appendChild(circle);
                     circleEls[index] = circle;
                 }
             });
-
-            updateCounter();
         }
 
         function toggleCircle(index) {
-            circleStates[index] = !circleStates[index];
-            circleEls[index].classList.toggle("completed", circleStates[index]);
+            const s = page().states[index];
+            // same colour -> clear it; empty or other colour -> paint active colour
+            page().states[index] = (s === activeColour) ? null : activeColour;
+            paintCircle(circleEls[index], page().states[index]);
             save();
             updateCounter();
         }
 
-        function resetAll() {
-            if (!confirm("Reset all progress?")) return;
-            circleStates = new Array(TOTAL).fill(false);
-            circleEls.forEach((circle) => circle.classList.remove("completed"));
+        function resetPage() {
+            if (!confirm('Reset all progress on "' + page().name + '"?')) return;
+            page().states = new Array(TOTAL).fill(null);
+            circleEls.forEach(el => paintCircle(el, null));
             save();
             updateCounter();
+        }
+
+        // ---- Counter ------------------------------------------------------------------
+        function updateCounter() {
+            const states = page().states;
+            const done = states.filter(s => s !== null).length;
+            document.getElementById("doneCount").textContent = done;
+            document.getElementById("goalCount").textContent = TOTAL;
+            document.getElementById("goalText").textContent = TOTAL;
+            document.getElementById("percent").textContent = Math.round((done / TOTAL) * 100) + "%";
+
+            // Per-colour breakdown (only colours in use)
+            const counts = new Array(COLOURS.length).fill(0);
+            states.forEach(s => { if (s !== null) counts[s]++; });
+            const cc = document.getElementById("colourCounts");
+            cc.innerHTML = "";
+            counts.forEach((n, i) => {
+                if (!n) return;
+                const item = document.createElement("span");
+                item.className = "cc";
+                const dot = document.createElement("i");
+                dot.style.background = COLOURS[i][1];
+                item.appendChild(dot);
+                item.appendChild(document.createTextNode(n + " " + COLOURS[i][0].toLowerCase()));
+                cc.appendChild(item);
+            });
+        }
+
+        // ---- Render ----------------------------------------------------------------------
+        function renderAll() {
+            document.getElementById("pageHeading").textContent = page().name;
+            renderTabs();
+            renderPalette();
+            page().states.forEach((s, i) => paintCircle(circleEls[i], s));
+            updateCounter();
+        }
+
+        function init() {
+            load();
+            buildCircles();
+            renderAll();
         }
 
         document.addEventListener("DOMContentLoaded", init);
